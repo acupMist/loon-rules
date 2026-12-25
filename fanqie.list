@@ -1,9 +1,5 @@
-# Loon: 番茄小说作家专区 / 阅读端 → 番茄作家
-# 公司网（YH-STAFF / YH-STAFF-5G）会拦作家后台。本列表必须排在国内直连
-#（direct.list、REGION_SPLITTER、GEOIP,CN）之前，否则会被 DIRECT 抢走。
-# 阅读端与作家后台共用同一套域名，家里走代理也只是多一跳，可接受。
-# 2026-10-19: 补作家页 CSP 里的静态/监控域（fqnovelstatic、yhgfb-cn-static、
-# byted-static、bytegoofy、bytetos、bytedanceapi、ibytedapm）。
+# 规则说明：番茄小说作家专区与阅读端及静态资源分流
+# 建议策略：番茄作家（须排在海外版抖音之后，且排在精选直连规则与中国大陆域名全量之前，防止公司网络拦截或被直连覆盖）
 
 DOMAIN-SUFFIX,fanqienovel.com
 DOMAIN-SUFFIX,fqnovel.com

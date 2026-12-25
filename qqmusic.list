@@ -1,6 +1,14 @@
-# Loon: QQ Music -> QQ
+# 规则说明：腾讯音乐播放域与桌面客户端识别规则
+# 建议策略：腾讯音乐策略组（须排在中国大陆域名全量规则之前，防止被主域直连覆盖）
+# 冲突防范：不包含主域以防抢占微信与即时通讯流量；进程规则仅桌面端生效，移动端自动忽略
+
+PROCESS-NAME,QQMusic
+USER-AGENT,QQMusic*
 DOMAIN-SUFFIX,y.qq.com
 DOMAIN-SUFFIX,music.qq.com
 DOMAIN-SUFFIX,qqmusic.qq.com
+DOMAIN-SUFFIX,qqmusic.com
 DOMAIN-SUFFIX,music.tc.qq.com
+DOMAIN-SUFFIX,aqqmusic.tc.qq.com
 DOMAIN-SUFFIX,tencentmusic.com
+DOMAIN-SUFFIX,y.gtimg.cn

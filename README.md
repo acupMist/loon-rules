@@ -1,104 +1,67 @@
-# loon-rules
+# 规则仓库说明
 
-Loon 远程分流规则，按业务拆开订阅。本地 `[Rule]` 只留 `FINAL` 和临时试验条目，日常域名走这里。
+本仓库集中托管远程分流规则与配套插件，本地 `[Rule]` 仅保留国内地址兜底与最终兜底两条规则，其余业务规则全部按严格加载顺序订阅，避免规则冲突、冗余与互相覆盖。
 
-匹配顺序（Loon 3.0.3+）：**本地规则 > 插件规则 > 本仓库订阅**。订阅之间按配置文件从上到下，先命中先生效。
+## 匹配顺序与优化原则
 
-## 订阅地址
-
-根路径：`https://raw.githubusercontent.com/acupMist/loon-rules/main/`
-
-| 文件 | 用途 | 建议策略 |
-|---|---|---|
-| `gmail.list` | Gmail IMAP/SMTP/POP、`mail.google.com` | `✉️ 谷歌邮件`（不要跟全家桶同一出口） |
-| `gemini.list` | Gemini / AI Studio + 同出口依赖（accounts / googleapis / gstatic） | `Gemini出口`（家宽优先） |
-| `google.list` | Google 通用域，**不含 Gmail、不含 Gemini 专用** | 打 Gemini 时也绑 `Gemini出口`；否则 `谷歌全家桶` |
-| `openai.list` | ChatGPT / Sora | `OpenAI` |
-| `grok.list` | xAI / X / SpaceX（**不含** meta.ai） | `Grok` |
-| `muse.list` | Meta Muse / Meta AI（美国限定） | `Muse`（美国优先；勿绑 Grok/日本） |
-| `claude.list` | Anthropic / Claude，含网页端/API/Artifacts | `Claude` |
-| `cursor.list` | Cursor / Anysphere | `美国手动策略` |
-| `douyin.list` | 抖音国内，**不含 TikTok 共用域** | `抖音策略`（家里可 DIRECT） |
-| `qqmusic.list` | QQ 音乐 | `QQ` |
-| `youtubemusic.list` | YouTube / YouTube Music（不含片头广告逻辑） | `📺 YouTube`（不要绑美国 url-test） |
-| `devproxy.list` | Docker / JetBrains | `🚀 策略选择` |
-| `paypal.list` | PayPal / Braintree / Venmo 核心域 | `PayPal` |
-| `fanqie.list` | 番茄小说作家专区与阅读端（字节 CDN） | `番茄作家`（公司网切代理节点；家里可切 DIRECT） |
-| `yinhai.list` | 银海办公域（yinhai.com / yinhaiyun.com / yinhaisoft.com） | `DIRECT` |
-| `direct.list` | Apple、部分国内直连 | `DIRECT` |
-
-
-**重要：** `grok.list` 已去掉 `meta.ai`；若旧缓存仍命中 Grok，请刷新远程规则或把 `muse.list` 排在 `grok.list` 之前。
-
-Meta Muse 必须美国出口：订 `muse.list` → `Muse`，并把原先绑到 Grok 的 `meta-ai.list` 改绑 `Muse` 或关掉（本仓库 `muse.list` 已覆盖）。
-
-打 Gemini 时务必让 `gemini.list` 与 `google.list` **同一出口（家宽）**；只把 `gemini.google.com` 走家宽、登录/API 走日本节点，会被判区域限制。
-
-TikTok 不要用本仓库，继续用 kelee / blackmatrix7 的 TikTok 列表，并排在 `douyin.list` **之后**（本地规则若再写 `DOMAIN-KEYWORD,snssdk` 仍会抢走 TikTok）。
-
-`fanqie.list` 覆盖作家后台（`fanqienovel.com`）和字节 CDN。公司网会拦这些国内域名，所以本列表必须排在 `direct.list`、`REGION_SPLITTER` 和本地 `GEOIP,CN,DIRECT` 之前。策略组用 `番茄作家`：公司 Wi-Fi 选一个代理节点，家里选 `DIRECT`。
-
-不要再用 `https://yfamilys.com/rule/ai.list` 当「其余 AI」：那份会把 `stripe.com`、`sentry.io`、`www.bing.com`、`challenges.cloudflare.com` 以及 DigitalOcean / Vultr 整段 ASN 送去美国。Claude 用本仓库 `claude.list`。
-
-## 国内慢的常见原因与推荐本地规则
-
-Loon 匹配顺序：**本地规则 > 插件规则 > 远程订阅**。
-
-若 `FINAL` 指向代理（例如 `美国自动场景`），而 `direct.list` 又较薄，未命中的国内域名/IP 会绕代理变慢。
-
-推荐本地 `[Rule]`（**不要把 FINAL 改成 DIRECT**）：
-
-```
-GEOIP,CN,DIRECT
-FINAL,美国自动场景
-```
-
-银海办公域订 `yinhai.list`（`DIRECT`），不要再在本地重复写 `DOMAIN-SUFFIX,yinhaiyun.com`。
-
-`GEOIP,CN,DIRECT` 只能写在本地规则里，不能放进远程 list。
-
-`[Remote Rule]` 建议顺序：LAN / CN REGION / `direct.list` 靠前 → 业务代理列表 → 广告列表靠后。
+1. **三层优先级**：本地规则 > 插件规则 > 远程订阅规则（自上而下，先命中先生效）。
+2. **域名先于地址段**：请求目标为域名时，先完成全部域名类规则匹配；全部未命中后才解析地址并匹配地址段与地区兜底规则。
+3. **细分先于泛用**：协议拦截与自建核心规则 → 谷歌细分专项（邮箱 → 推送 → 油管 → 双子星与反重力）→ 人工智能独立模型 → 开发/通讯/社交/流媒体专项 → 精选直连与大厂通用 → 精选代理与通用分类 → 大范围域名兜底 → 地址段兜底。
+4. **纯中文标签**：配置中的全部远程规则标签统一使用中文，便于直观核对加载顺序。
 
 ---
 
-## iOS `[Remote Rule]` 示例
+## 本仓库远程规则一览
 
-把 Gmail 放在 Google 前面；抖音放在 TikTok 前面。
+根路径：`https://raw.githubusercontent.com/acupMist/loon-rules/main/`
 
+| 文件 | 中文说明标签 | 用途 | 建议策略 | 关键顺序约束 |
+|---|---|---|---|---|
+| `youtube-quic-reject.list` | 油管禁止快速传输 | 拦截油管与油管音乐的 443 端口快速传输协议，强制回落常规连接 | 拒绝 | 必须排在油管音乐专属与油管影音全量之前 |
+| `yinhai.list` | 银海办公域名 | 银海办公域分流（已去重冗余单域名） | 银海域名 | 排在泛用国内与海外规则之前 |
+| `local-direct.list` | 自定义直连补充 | 高优先级直连补充（国内大模型接口与内网地址段） | 全球直连 | 排在国内人工智能全量与泛用代理之前 |
+| `agentrouter.list` | 代理路由网关 | 模型路由网关控制台、接口及统计域 | 香港节点 | 排在海外域名兜底之前 |
+| `qqmusic.list` | 腾讯音乐分流 | 腾讯音乐播放域、桌面进程与客户端标识（不含主域防误伤微信） | 腾讯音乐 | 排在中国大陆域名全量之前 |
+| `gmail.list` | 谷歌邮箱专属 | 谷歌邮箱网页、收发信协议域、附件与内嵌图片（已清理冗余项与宽泛关键字） | 谷歌邮箱 | 排在双子星、谷歌推送与谷歌通用服务之前 |
+| `googlefcm.list` | 谷歌推送补充 | 谷歌消息推送与安装鉴权核心域 | 谷歌推送 | 与官方推送全量紧邻，排在开发者服务、精选代理与谷歌通用之前 |
+| `youtubemusic.list` | 油管音乐专属 | 油管与油管音乐核心播放域 | 油管 | 排在油管禁止快速传输之后，谷歌通用与海外影音娱乐之前 |
+| `gemini.list` | 双子星与反重力 | 双子星、人工智能工作室、云端编程、反重力及同出口鉴权与静态资源（已移除过宽主后缀防劫持） | 双子星 | 排在谷歌邮箱/推送/油管之后，精选代理、海外人工智能与谷歌通用之前 |
+| `ai-foreign.list` | 海外智能补充 | 官方海外人工智能全量未收录的补充站点 | 国外人工智能 | 排在独立模型规则之后、泛用海外人工智能全量之前 |
+| `fanqie.list` | 番茄作家与阅读 | 番茄小说作家后台、阅读端与静态资源域 | 番茄作家 | 排在海外版抖音之后，精选直连与中国大陆域名之前 |
+| `google.list` | 谷歌通用补充 | 移动端用谷歌通用域（不含邮箱与双子星专属） | 谷歌服务 | 排在邮箱与双子星之后 |
+| `openai.list` | 开放人工智能补充 | 移动端用开放人工智能域 | 聊天模型 | 排在泛用人工智能分类之前 |
+| `grok.list` | 格罗克聚合补充 | 移动端用格罗克与社交媒体聚合域 | 格罗克 | 桌面端如需将社交媒体独立分流，改订官方模型全量 |
+| `muse.list` | 缪斯模型补充 | 美国限定模型专用域 | 缪斯 | 独立美国出口，勿与格罗克混用 |
+| `claude.list` | 克劳德补充 | 移动端用克劳德网页、接口与内容域 | 克劳德 | 排在泛用人工智能分类之前 |
+| `cursor.list` | 编程助手编辑器 | 编辑器专属域（已移除无关站点避免冲突） | 美国节点 | 排在泛用海外域名之前 |
+| `douyin.list` | 国内抖音分流 | 国内抖音域（不含海外版抖音共用域） | 抖音策略 | 排在海外版抖音之前或独立使用 |
+| `devproxy.list` | 开发工具补充 | 容器与开发工具轻量域 | 手动选择 | 桌面端优先使用官方开发与容器全量 |
+| `paypal.list` | 贝宝支付补充 | 贝宝与相关支付核心域 | 贝宝策略 | 排在跨境电商之前 |
+| `direct.list` | 移动端轻量直连 | 移动端轻量国内与银行直连（含内网段与国内大模型域） | 全球直连 | 桌面端已使用中国大陆域名全量与自定义直连补充，勿在桌面端混用 |
+
+---
+
+## 推荐本地规则（仅保留兜底）
+
+```ini
+[Rule]
+GEOIP,CN,DIRECT
+FINAL,🐟 漏网之鱼
 ```
-https://raw.githubusercontent.com/acupMist/loon-rules/main/gmail.list, policy=✉️ 谷歌邮件, tag=谷歌邮件, enabled=true
-https://raw.githubusercontent.com/acupMist/loon-rules/main/gemini.list, policy=Gemini出口, tag=Gemini, enabled=true
-https://raw.githubusercontent.com/acupMist/loon-rules/main/youtubemusic.list, policy=📺 YouTube, tag=YouTubeMusic, enabled=true
-https://raw.githubusercontent.com/acupMist/loon-rules/main/google.list, policy=Gemini出口, tag=谷歌本地, enabled=true
-https://raw.githubusercontent.com/acupMist/loon-rules/main/openai.list, policy=OpenAI, tag=OpenAI本地, enabled=true
-https://raw.githubusercontent.com/acupMist/loon-rules/main/paypal.list, policy=PayPal, tag=PayPal, enabled=true
-https://raw.githubusercontent.com/acupMist/loon-rules/main/grok.list, policy=Grok, tag=Grok, enabled=true
-https://raw.githubusercontent.com/acupMist/loon-rules/main/muse.list, policy=Muse, tag=Muse, enabled=true
-https://raw.githubusercontent.com/acupMist/loon-rules/main/claude.list, policy=Claude, tag=Claude, enabled=true
-https://raw.githubusercontent.com/acupMist/loon-rules/main/cursor.list, policy=美国手动策略, tag=Cursor, enabled=true
-https://raw.githubusercontent.com/acupMist/loon-rules/main/fanqie.list, policy=番茄作家, tag=番茄作家, enabled=true
-https://raw.githubusercontent.com/acupMist/loon-rules/main/yinhai.list, policy=DIRECT, tag=银海, enabled=true
-https://raw.githubusercontent.com/acupMist/loon-rules/main/douyin.list, policy=抖音策略, tag=抖音, enabled=true
-```
 
-`youtubemusic.list` 必须排在 `google.list` 和 geosite-youtube 之前。2026-11-27 实测：美国 HY 等机房出口会被 YouTube Music 判「所在区域无法使用」，策略组不要直接用美国 url-test。片头广告另订下面的插件。策略组示例（筛选正则按自己的节点名改）：
+---
 
-```
-YouTube可用筛选 = NameRegex,cj,✈️✈️✈️,Local, FilterKey = "^(?=.*((台湾家宽6(?![0-9])|台湾家宽2-Gemini|台湾家宽A4-Netflix|台湾家宽-稳定A1(?![0-9])|台湾家宽-稳定A3(?![0-9])|美国高速1(?![0-9])|美国高速3(?![0-9])|马来西亚2(?![0-9])))).*"
-YouTube自动 = url-test,YouTube可用筛选,interval = 300,tolerance = 50
-📺 YouTube = select,YouTube自动,🏠 家宽节点,🚀 手动选择
-```
+## 桌面端远程规则七层加载顺序（纯中文标签）
 
-`fanqie.list` 必须排在 `direct.list` 和 `REGION_SPLITTER` 之前。策略组示例：
+1. **协议拦截与自建核心**：油管禁止快速传输 → 银海办公域名 → 自定义直连补充 → 代理路由网关 → 腾讯音乐分流 → 网易云音乐直连 → 私有局域网域名
+2. **谷歌系细分专项**：谷歌邮箱专属 → 谷歌推送补充 → 谷歌消息推送 → 油管音乐专属 → 油管影音全量 → 双子星与反重力 → 双子星官方全量
+3. **人工智能专项**：格罗克智能模型 → 开放人工智能 → 必应与副驾驶 → 克劳德智能模型 → 海外智能补充 → 海外人工智能全量 → 国内人工智能全量
+4. **开发、通讯、社交与流媒体专项**：微软云盘服务 → 容器镜像服务 → 容器生态服务 → 代码托管平台 → 海外开发者服务 → 海外学术检索 → 视频会议服务 → 海外网络电话 → 电报即时通讯 → 语音社区平台 → 海外通讯服务 → 海外社交媒体 → 海外版抖音 → 番茄作家与阅读 → 网络测速直连 → 奈飞流媒体 → 迪士尼流媒体 → 华纳流媒体 → 亚马逊视频 → 声田音乐流媒体 → 巴哈姆特动漫 → 苹果流媒体
+5. **精选直连、大厂通用与精选代理**：精选直连规则 → 国服游戏直连 → 蒸汽平台加速节点 → 游戏平台下载直连 → 公开种子追踪直连 → 蒸汽平台直连 → 苹果全量服务 → 谷歌通用服务 → 自建影音媒体 → 私有种子站点 → 精选代理规则 → 微软全量服务 → 全球游戏平台直连 → 海外资讯媒体 → 海外影音娱乐 → 贝宝支付直连 → 海外跨境电商 → 数字货币服务
+6. **大范围域名兜底**：海外受限名单 → 非中国大陆域名 → 中国大陆域名
+7. **地址段分流兜底**：私有局域网地址 → 电报地址段 → 推特地址段 → 脸书地址段 → 谷歌地址段 → 奈飞地址段
 
-```
-番茄作家 = select,日本自动,美国自动,香港自动,DIRECT,台湾自动,新国自动
-```
-
-公司 Wi-Fi 用日本自动（美国节点 TLS 会被掐）；家里可在 Loon 里把本组切回 `DIRECT`。
-
-Mac 上 Gmail / Google / OpenAI / Grok 已经在订本仓库；加上 `claude.list`、`cursor.list` 后，本地 `[Rule]` 里对应的 DOMAIN 可以删掉。
-
+---
 
 ## 插件
 
@@ -106,22 +69,6 @@ Mac 上 Gmail / Google / OpenAI / Grok 已经在订本仓库；加上 `claude.li
 |---|---|
 | `plugins/genshin-luna.plugin` | 米游社原神每日签到 |
 | `plugins/cdtft-ad.plugin` | 天府通去广告（弹窗、浮窗、首页广告与福利推荐、乘车码页滚动广告、财富菜单与资讯、优惠券角标；不拦乘车码） |
-| `plugins/youtubemusic.plugin` | YouTube Music 去片头广告（不解密视频流） |
+| `plugins/youtubemusic.plugin` | 油管音乐去片头广告（不解密视频流；脚本地址引用上游项目） |
 
-天府通插件订阅：
-
-```
-https://raw.githubusercontent.com/acupMist/loon-rules/main/plugins/cdtft-ad.plugin
-```
-
-装上后在 Loon 里给 `tft-app.cdtft.cn`、`shequ.cdtft.cn`、`metroact.cdtft.cn`、`ams-cdn.cdtft.cn`、`smpex.cdtft.cn` 打开 HTTPS 解密。首页宫格里的「村糖购 / 出行头条 / 先学后付」会去掉，「公积金」「更多」以及乘车码、天府通卡、充值保留；底部「财富」菜单会被移除（依据 2026-11-16 TFTAPP 9.6.0 抓包）。
-
-脚本地址固定到具体 commit（`cdn.jsdelivr.net/gh/acupMist/loon-rules@<sha>`），改动脚本后必须重新钉一次 commit，避免 jsdelivr 对 `@main` 的长缓存让 Loon 拿到旧脚本。
-
-YouTube Music 插件订阅：
-
-```
-https://raw.githubusercontent.com/acupMist/loon-rules/main/plugins/youtubemusic.plugin
-```
-
-装上后信任 Loon 证书。插件会拒绝 YouTube 的 QUIC，让播放请求走 TCP 才能被改写。视频 CDN（`googlevideo.com`）不解密。播放去广告脚本仍引用 `imthnio/loon-youtube` 的 `request.min.js` / `response.min.js`，不内嵌进本仓库。订完后把已经打开的 YouTube Music 标签页关掉重开，旧连接不会自动套上新脚本。
+天府通插件脚本地址需固定到具体提交哈希，改动脚本后须重新更新哈希以避开内容分发缓存。

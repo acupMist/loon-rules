@@ -1,13 +1,6 @@
-# Loon: YouTube / YouTube Music → 📺 YouTube
-# 2026-11-27：music.youtube.com 走美国 url-test（HY2 等 Psychz）时，
-# 页面能开但返回「所在区域无法使用」。本列表只放域名，出口绑 📺 YouTube。
-# 必须排在 geosite-youtube、google.list、geosite-google 之前。
-# 片头广告不在这里，订 plugins/youtubemusic.plugin。
-#
-# 2026-11-27 实测能打开 music.youtube.com 的节点（其余美/日/港机房多数被判地区不可用）：
-# 台湾家宽6、台湾家宽2-Gemini、台湾家宽A4-Netflix、台湾家宽-稳定A1、台湾家宽-稳定A3、
-# 美国高速1、美国高速3、马来西亚2。
-# 策略组示例见 README。节点名变了要改筛选正则，别写死进本列表。
+# 规则说明：油管与油管音乐专属域名分流
+# 建议策略：油管策略组（须排在油管禁止快速传输之后，且排在谷歌通用服务与海外影音娱乐之前）
+# 配套说明：片头广告改写与脚本另见插件文件
 
 DOMAIN-SUFFIX,youtube.com
 DOMAIN-SUFFIX,youtu.be

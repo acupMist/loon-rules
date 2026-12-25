@@ -1,33 +1,62 @@
-# Loon: Gemini + 同出口依赖（登录 / API / 静态资源）
-# 建议策略: Gemini出口（首选家宽）。Gmail 仍用 gmail.list，不要绑到这里
-# 原因: 页面走家宽、accounts/googleapis 走日本节点时，Google 会判区域限制
+# 规则说明：双子星、人工智能工作室、云端编程与反重力统一分流（含同出口鉴权与静态资源）
+# 建议策略：双子星策略组（须排在精选代理规则、海外人工智能全量与谷歌通用服务之前；排在谷歌邮箱、谷歌推送与油管之后）
+# 冲突防范：已剔除过宽的接口与内容主后缀，改用精确主机名，防止劫持邮箱、推送与油管流量
 
-# —— Gemini / AI Studio / DeepMind ——
+# 反重力核心域
+DOMAIN-SUFFIX,antigravity.google
+DOMAIN-SUFFIX,antigravity.goog
+DOMAIN-SUFFIX,antigravity-unleash.goog
+DOMAIN,antigravity.google.com
+DOMAIN,antigravity-pa.googleapis.com
+DOMAIN,antigravity.googleapis.com
+DOMAIN-KEYWORD,antigravity
+
+# 双子星与人工智能工作室核心域
 DOMAIN-SUFFIX,gemini.google.com
 DOMAIN-SUFFIX,gemini.google
 DOMAIN-SUFFIX,aistudio.google.com
-DOMAIN,alkali.m.google.com
-DOMAIN,alkalimakersuite-pa.clients6.google.com
-DOMAIN,makersuite.google.com
-DOMAIN,ai.google.dev
 DOMAIN-SUFFIX,bard.google.com
 DOMAIN-SUFFIX,deepmind.com
 DOMAIN-SUFFIX,deepmind.google
 DOMAIN-SUFFIX,generativeai.google
-DOMAIN,generativelanguage.googleapis.com
-DOMAIN,daily-cloudcode-pa.googleapis.com
-DOMAIN-SUFFIX,cloudcode-pa.googleapis.com
-DOMAIN-SUFFIX,proactivebackend-pa.googleapis.com
-DOMAIN-SUFFIX,apis.google.com
-DOMAIN-KEYWORD,generativelanguage
+DOMAIN,alkali.m.google.com
+DOMAIN,makersuite.google.com
+DOMAIN,ai.google.dev
 DOMAIN-KEYWORD,colab
 DOMAIN-KEYWORD,developerprofiles
 
-# —— 必须与 Gemini 同出口（鉴权 / API / CDN）——
+# 云端代码助手与大模型接口
+DOMAIN,daily-cloudcode-pa.googleapis.com
+DOMAIN-SUFFIX,cloudcode-pa.googleapis.com
+DOMAIN,cloudaicompanion.googleapis.com
+DOMAIN-SUFFIX,generativelanguage.googleapis.com
+DOMAIN-KEYWORD,generativelanguage
+DOMAIN-SUFFIX,aiplatform.googleapis.com
+DOMAIN,proactivebackend-pa.googleapis.com
+DOMAIN,aisandbox-pa.googleapis.com
+DOMAIN,aicode.googleapis.com
+DOMAIN,aida.googleapis.com
+DOMAIN,robinfrontend-pa.googleapis.com
+DOMAIN,appsgenaiserver-pa.googleapis.com
+
+# 同出口鉴权、账号、客户端服务与静态资源（防止混流触发区域限制）
 DOMAIN,accounts.google.com
 DOMAIN,oauth2.googleapis.com
+DOMAIN,oauthaccountmanager.googleapis.com
 DOMAIN,www.googleapis.com
-DOMAIN-SUFFIX,googleapis.com
+DOMAIN,iamcredentials.googleapis.com
+DOMAIN,sts.googleapis.com
+DOMAIN,auth.cloud.goog
+DOMAIN-SUFFIX,clients6.google.com
+DOMAIN-SUFFIX,apis.google.com
 DOMAIN-SUFFIX,gstatic.com
-DOMAIN-SUFFIX,googleusercontent.com
+DOMAIN-SUFFIX,clientservices.googleapis.com
 DOMAIN-SUFFIX,usercontent.goog
+DOMAIN,play.google.com
+DOMAIN,play.googleapis.com
+DOMAIN,ogs.google.com
+DOMAIN,signaler-pa.googleapis.com
+DOMAIN,jetski-webchannel.googleapis.com
+DOMAIN,lh3.googleusercontent.com
+DOMAIN,update.googleapis.com
+DOMAIN,fonts.googleapis.com
