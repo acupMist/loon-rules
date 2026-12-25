@@ -1,6 +1,7 @@
-# Loon: Cursor / Anysphere -> 美国手动策略（或 OpenAI / 其余AI）
+# 规则说明：编程助手编辑器专属域名分流
+# 建议策略：美国节点或海外人工智能策略组（无关站点已拆至海外智能补充列表，避免冲突）
+
 DOMAIN-SUFFIX,cursor.com
 DOMAIN-SUFFIX,cursor.sh
 DOMAIN-SUFFIX,cursorapi.com
 DOMAIN-SUFFIX,anysphere.co
-DOMAIN-KEYWORD,agnes-ai.com

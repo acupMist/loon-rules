@@ -1,6 +1,8 @@
-# Loon: xAI / X-Twitter / SpaceX -> Grok
-# Meta Muse / Meta AI 已拆到 muse.list（美国出口），不要再绑 Grok/日本
+# 规则说明：格罗克智能模型与社交媒体关联域（移动端聚合用）
+# 建议策略：格罗克策略组（桌面端若需将社交媒体独立分流，可直接使用官方模型全量列表）
+
 DOMAIN-SUFFIX,grok.com
+DOMAIN-SUFFIX,grokbot.com
 DOMAIN-SUFFIX,x.ai
 DOMAIN-SUFFIX,grok.x.com
 DOMAIN-SUFFIX,grokipedia.com

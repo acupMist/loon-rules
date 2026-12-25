@@ -1,0 +1,7 @@
+# 规则说明：谷歌消息推送核心域名补充（补齐官方推送列表缺失的推送与安装鉴权接口）
+# 建议策略：谷歌消息推送（须排在精选代理规则、海外开发者服务与谷歌通用服务之前）
+
+DOMAIN-SUFFIX,mtalk.google.com
+DOMAIN-SUFFIX,mtalk4.google.com
+DOMAIN-SUFFIX,fcm.googleapis.com
+DOMAIN-SUFFIX,firebaseinstallations.googleapis.com

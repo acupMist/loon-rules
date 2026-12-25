@@ -1,12 +1,25 @@
-# Loon: Gmail IMAP/SMTP/POP -> ✉️ 谷歌邮件
-# 必须从谷歌全家桶拆出。全家桶默认台湾时，Mail.app 走 IMAP/SMTP 会出现 SSL 错误。
-# 订阅时把本 list 放在 google.list / blackmatrix7 Google.list 之前
-DOMAIN,mail.google.com
-DOMAIN,gmail.googleapis.com
-DOMAIN,imap.gmail.com
-DOMAIN,smtp.gmail.com
-DOMAIN,pop.gmail.com
-DOMAIN,smtp-relay.gmail.com
+# 规则说明：谷歌邮箱独立分流（含网页端、收发信协议域名、附件与内嵌图片）
+# 建议策略：谷歌邮箱专属（须排在双子星、谷歌推送与谷歌通用服务之前，避免受通用出口波动影响）
+# 优化说明：已清理已被后缀完全涵盖的冗余单域名与同策略端口组合规则，并移除易误伤的关键字规则
+
+# 核心邮箱域与收发信服务（覆盖所有收发协议子域与端口）
 DOMAIN-SUFFIX,gmail.com
 DOMAIN-SUFFIX,googlemail.com
-DOMAIN-KEYWORD,gmail
+DOMAIN-SUFFIX,mail.google.com
+DOMAIN-SUFFIX,gmail.googleapis.com
+DOMAIN-SUFFIX,mail-attachment.googleusercontent.com
+
+# 邮件传输与交换域
+DOMAIN,smtp.google.com
+DOMAIN-SUFFIX,gmail-smtp-in.l.google.com
+DOMAIN-SUFFIX,aspmx.l.google.com
+
+# 网页设置、旧版入口与内嵌图片
+DOMAIN,mail-settings.google.com
+DOMAIN,mail-ads.google.com
+DOMAIN,inbox.google.com
+DOMAIN,m.google.com
+DOMAIN,ci3.googleusercontent.com
+DOMAIN,ci4.googleusercontent.com
+DOMAIN,ci5.googleusercontent.com
+DOMAIN,ci6.googleusercontent.com

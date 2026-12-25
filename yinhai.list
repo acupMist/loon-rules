@@ -1,7 +1,5 @@
-# Loon: 银海办公域 → DIRECT
-# 覆盖 yinhai.com / yinhaiyun.com / yinhaisoft.com。
-# 内网 IP（172.20 / 192.168.66 等）不写在本文件，继续靠本地 GEOIP 与 bypass-tun。
-# 2026-11-07: 与本机 Loon 策略组「银海域名」对齐，并补 yinhaisoft.com。
+# 规则说明：银海办公相关域名分流
+# 建议策略：银海域名（须排在中国大陆域名全量规则之前，内网地址段依靠本机直连与虚拟网卡旁路）
 
 DOMAIN-SUFFIX,yinhai.com
 DOMAIN-SUFFIX,yinhaiyun.com
